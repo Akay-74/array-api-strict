@@ -11,7 +11,7 @@ from ._devices import (
     device_supports_dtype,
     get_default_dtypes,
 )
-from ._dtypes import DType, _all_dtypes, _np_dtype, bool as xp_bool
+from ._dtypes import DType, _all_dtypes, _floating_dtypes, _np_dtype, bool as xp_bool
 from ._flags import get_array_api_strict_flags
 from ._typing import NestedSequence, SupportsBufferProtocol, SupportsDLPack
 
@@ -359,6 +359,9 @@ def linspace(
 
     _check_device(device)
     _check_valid_dtype(dtype, device)
+    # Note: unlike np.linspace, only floating-point dtypes are allowed
+    if dtype is not None and dtype not in _floating_dtypes:
+        raise TypeError("Only floating-point dtypes are allowed in linspace")
     if dtype is None:
         if isinstance(start, complex) or isinstance(stop, complex):
             dtype = get_default_dtypes(device)["complex floating"]

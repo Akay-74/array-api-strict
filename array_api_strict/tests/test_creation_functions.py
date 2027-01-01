@@ -23,7 +23,17 @@ from .._creation_functions import (
     zeros_like,
 )
 from .._devices import ALL_DEVICES, CPU_DEVICE, Device
-from .._dtypes import bool as xp_bool, complex64, float32, float64, int32, int64
+from .._dtypes import (
+    bool as xp_bool,
+    complex64,
+    complex128,
+    float32,
+    float64,
+    int8,
+    int32,
+    int64,
+    uint8,
+)
 from .._flags import set_array_api_strict_flags
 from .._info import __array_namespace_info__
 
@@ -209,6 +219,15 @@ def test_linspace_errors():
     assert_raises(ValueError, lambda: linspace(0, 1, 10, device="gpu"))
     assert_raises(ValueError, lambda: linspace(0, 1, 10, dtype=float))
     assert_raises(ValueError, lambda: linspace(0, 1, 10, dtype="f"))
+
+
+def test_linspace_dtype_errors():
+    # The standard says that dtype should be a floating-point dtype
+    for dtype in [int8, int64, uint8, xp_bool]:
+        assert_raises(TypeError, lambda: linspace(0, 10, 5, dtype=dtype))
+
+    for dtype in [float32, float64, complex64, complex128]:
+        assert linspace(0, 10, 5, dtype=dtype).dtype == dtype
 
 
 def test_ones_errors():
